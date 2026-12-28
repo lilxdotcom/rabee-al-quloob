@@ -98,8 +98,11 @@ export default function AdminSeriesManager() {
   async function attachLesson(seriesId: string) {
     const contentId = addLesson[seriesId];
     if (!contentId) return;
+    const current = (rows.find((r) => r.id === seriesId)?.series_lessons ?? [])
+      .map((l) => l.sort_order ?? 0);
+    const nextOrder = current.length ? Math.max(...current) + 1 : 1;
     try {
-      await adminApi("series-lessons", { method: "POST", body: { series_id: seriesId, content_id: contentId, sort_order: 100 } });
+      await adminApi("series-lessons", { method: "POST", body: { series_id: seriesId, content_id: contentId, sort_order: nextOrder } });
       setAddLesson((prev) => ({ ...prev, [seriesId]: "" }));
       await load();
     } catch (err) { setError(err instanceof Error ? err.message : "تعذّر إضافة الدرس"); }

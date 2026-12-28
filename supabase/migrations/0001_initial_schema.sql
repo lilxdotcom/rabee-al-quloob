@@ -123,6 +123,13 @@ $$;
 revoke all on function public.admin_set_user_role(uuid, text) from public, anon, authenticated;
 grant execute on function public.admin_set_user_role(uuid, text) to authenticated;
 
+-- API access grants (RLS still restricts which rows are reachable)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+grant execute on all functions in schema public to anon, authenticated;
+revoke execute on function public.admin_set_user_role(uuid, text) from anon, authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to anon, authenticated;
+
 -- ---------------------------------------------------------------------------
 -- Educational content
 -- ---------------------------------------------------------------------------
