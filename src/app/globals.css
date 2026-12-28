@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #0F8472;
+  --color-brand-deep: #09695C;
+  --color-brand-light: #E8F4F0;
+  --color-warm: #FAFAF7;
+  --color-ink: #202B28;
+  --color-muted: #66736F;
+  --color-line: #E7ECE9;
+  --font-sans: "Tajawal", system-ui, -apple-system, sans-serif;
+  --font-quran: "Amiri Quran", "Amiri", serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-warm);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.quran-text {
+  font-family: var(--font-quran);
+  direction: rtl;
+  unicode-bidi: plaintext;
+  line-height: 2;
+}
+
+:focus-visible {
+  outline: 2px solid #0F8472;
+  outline-offset: 3px;
+}
+
+/* Hide scrollbars on horizontal carousels while keeping scroll accessible */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hero seamless blend: green panel flows into the supplied Quran photograph */
+.hero-blend {
+  background: linear-gradient(
+    to left,
+    #0F8472 0%,
+    #0F8472 23%,
+    rgba(15, 132, 114, 0.96) 30%,
+    rgba(15, 132, 114, 0.82) 36%,
+    rgba(15, 132, 114, 0.42) 44%,
+    rgba(15, 132, 114, 0.08) 52%,
+    rgba(15, 132, 114, 0) 58%
+  );
+}
+
+.hero-blend-mobile {
+  background: linear-gradient(
+    to top,
+    #0F8472 0%,
+    rgba(15, 132, 114, 0.88) 30%,
+    rgba(15, 132, 114, 0.4) 65%,
+    rgba(15, 132, 114, 0) 100%
+  );
+}
+
+.card-shadow {
+  box-shadow: 0 1px 2px rgba(16, 43, 36, 0.04), 0 6px 20px rgba(16, 43, 36, 0.05);
+}
+.card-shadow-hover:hover {
+  box-shadow: 0 2px 4px rgba(16, 43, 36, 0.06), 0 14px 32px rgba(16, 43, 36, 0.1);
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(-100%); }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #E9EFEC;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: shimmer 1.6s infinite;
+}
