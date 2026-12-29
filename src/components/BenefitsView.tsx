@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Sparkles, X } from "lucide-react";
+import { BookOpen, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { BenefitItem } from "@/lib/types";
 import EmptyState from "./EmptyState";
@@ -35,8 +35,7 @@ export default function BenefitsView({ items }: { items: BenefitItem[] }) {
               onClick={() => setActive(b)}
               className="group flex h-full flex-col rounded-2xl border border-line bg-white p-6 text-right card-shadow card-shadow-hover transition hover:-translate-y-0.5 hover:border-brand/40"
             >
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-brand-light px-2.5 py-1 text-xs font-bold text-brand-deep">
-                <Sparkles className="h-3.5 w-3.5" />
+              <span className="inline-flex w-fit items-center rounded-md bg-brand-light px-2.5 py-1 text-xs font-bold text-brand-deep">
                 {b.source_type === "verse" ? "آية كريمة" : "حديث شريف"}
               </span>
               <h2 className="mt-4 text-lg font-bold leading-snug text-ink group-hover:text-brand-deep">
