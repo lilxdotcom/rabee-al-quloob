@@ -8,8 +8,9 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "تسجيل الدخول", robots: { index: false, follow: false } };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<RawParams> }) {
-  const ctx = await getAuthContext();
-  if (ctx) redirect("/profile");
   const params = await parseSearchParams(searchParams);
-  return <AuthForm mode="login" next={params.next} />;
+  const activated = params.activated === "1";
+  const ctx = await getAuthContext();
+  if (ctx && !activated) redirect("/profile");
+  return <AuthForm mode="login" next={params.next} activated={activated} />;
 }

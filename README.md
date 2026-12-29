@@ -32,6 +32,20 @@ where user_id = (select id from auth.users where email = 'your-email@example.com
 ```
 Only a `super_admin` can change other users' roles via `public.admin_set_user_role`.
 
+## Arabic welcome / activation email (Sender.net + Supabase SMTP)
+Supabase's built-in mailer cannot change the email language or sender name. To send an Arabic welcome email from **ربيع القلوب**:
+1. In Sender.net → SMTP/API settings, create/get your SMTP credentials and verify your sending email/domain.
+2. In Supabase Dashboard (your Chrome) → Authentication → Emails → SMTP Settings: enable custom SMTP and set:
+   - Host: `smtp.sender.net`, Port: `587` (STARTTLS) or `465` (SSL)
+   - Username / Password: from Sender.net
+   - **Sender Name:** `ربيع القلوب`
+   - **Sender Email:** your verified Sender.net address
+3. In Authentication → Emails → Templates → **Confirm sign up**: set the subject to
+   `مرحباً بك في منصة ربيع القلوب — تفعيل حسابك` and paste `supabase/email-templates/confirm-signup-ar.html`.
+4. Ensure Authentication → Sign In / Providers → Email → **Confirm email** is enabled.
+
+The `{{ .ConfirmationURL }}` link points to `/auth/callback?next=/login?activated=1`, which confirms the email and lands the user on the login page with «تم تفعيل حسابك بنجاح». Sessions are persisted in browser cookies for 30 days by `@supabase/ssr`.
+
 ## Database migrations
 - `0001_initial_schema.sql` — profiles, roles, series, content, series_lessons, progress, follows, settings, storage bucket, RLS
 - `0002_benefits_and_views.sql` — benefits cards, persisted view counts, Instagram setting

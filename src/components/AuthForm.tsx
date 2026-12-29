@@ -28,15 +28,20 @@ function safeNext(raw: string | null): string {
 export default function AuthForm({
   mode,
   next,
+  activated = false,
 }: {
   mode: "login" | "register" | "forgot";
   next?: string;
+  activated?: boolean;
 }) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState(
+    activated ? "تم تفعيل حسابك بنجاح. سجّل الدخول للمتابعة." : "",
+  );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -77,6 +82,10 @@ export default function AuthForm({
       const { error: err } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
       if (err) return setError(errorMessage(err));
+      // When "remember me" is unchecked, end the browser session when the tab closes.
+      if (!remember) {
+        window.addEventListener("pagehide", () => { void supabase.auth.signOut(); }, { once: true });
+      }
       router.push(safeNext(next ?? null));
       router.refresh();
     } else {
@@ -85,7 +94,7 @@ export default function AuthForm({
         password,
         options: {
           data: { full_name: fullName },
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/profile`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/login?activated=1")}`,
         },
       });
       setBusy(false);
@@ -94,7 +103,7 @@ export default function AuthForm({
         router.push("/profile");
         router.refresh();
       } else {
-        setSuccess("تم إنشاء الحساب. يرجى التحقق من بريدك الإلكتروني لتفعيله ثم تسجيل الدخول.");
+        setSuccess("تم إنشاء الحساب بنجاح. أرسلنا إليك رسالة ترحيب تحتوي على رابط التفعيل؛ افتح الرابط لتفعيل حسابك ثم سجّل الدخول.");
       }
     }
   }
@@ -168,6 +177,13 @@ export default function AuthForm({
                 </div>
               )}
             </>
+          )}
+
+          {mode === "login" && (
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="accent-brand h-4 w-4" />
+              البقاء مسجّلاً على هذا المتصفح
+            </label>
           )}
 
           <button type="submit" disabled={busy}

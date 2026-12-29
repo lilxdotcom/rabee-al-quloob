@@ -1,0 +1,61 @@
+<!--
+  اسم المرسل (Sender Name): ربيع القلوب
+  عنوان الرسالة (Subject): مرحباً بك في منصة ربيع القلوب — تفعيل حسابك
+  يُلصق هذا القالب في: Supabase Dashboard > Authentication > Emails > Confirm sign up
+  (يتطلب تفعيل Custom SMTP من إعدادات Emails / SMTP Settings)
+-->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مرحباً بك في منصة ربيع القلوب</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FAFAF7;font-family:'Tajawal',Arial,sans-serif;color:#202B28;direction:rtl;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FAFAF7;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#FFFFFF;border:1px solid #E7ECE9;border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="background-color:#0F8472;padding:28px 32px;text-align:center;">
+              <img src="https://rabeealquloob.vercel.app/brand/logo-white.png" alt="شعار منصة ربيع القلوب" width="72" style="display:block;margin:0 auto 12px auto;height:auto;" />
+              <p style="margin:0;color:#FFFFFF;font-size:22px;font-weight:bold;">منصة ربيع القلوب</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 14px 0;font-size:22px;color:#09695C;">أهلاً بك في ربيع القلوب</h1>
+              <p style="margin:0 0 14px 0;font-size:16px;line-height:1.9;color:#202B28;">
+                يسعدنا انضمامك إلينا في مساحة هادئة تُعنى بكتاب الله تعالى حفظاً وفهماً وتدبراً وعملاً.
+              </p>
+              <p style="margin:0 0 24px 0;font-size:15px;line-height:1.9;color:#66736F;">
+                لتفعيل حسابك والبدء في متابعة الدروس والسلاسل وحفظ تقدمك، اضغط على الزر أدناه:
+              </p>
+              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 24px auto;">
+                <tr>
+                  <td style="background-color:#0F8472;border-radius:10px;">
+                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 32px;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:bold;">
+                      تفعيل الحساب
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 8px 0;font-size:14px;line-height:1.8;color:#66736F;">
+                بعد الضغط على الزر سنتقل بك إلى صفحة تسجيل الدخول مع رسالة تؤكد تم تفعيل الحساب بنجاح.
+              </p>
+              <p style="margin:0;font-size:13px;line-height:1.8;color:#66736F;">
+                إذا لم تكن أنشأت هذا الحساب، يمكنك تجاهل هذه الرسالة بأمان.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#E8F4F0;padding:18px 32px;text-align:center;">
+              <p style="margin:0;font-size:13px;color:#09695C;">«نصل بقلوب الشباب إلى كتاب ربهم حفظاً وفهماً وتدبراً وعملاً.»</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
