@@ -7,13 +7,13 @@ export default function Hero() {
       className="relative w-full overflow-hidden bg-brand"
     >
       {/* Same horizontal composition on all screens; scales down on mobile */}
-      <div className="relative h-[155px] w-full sm:h-[190px] md:h-[27vh] md:min-h-[230px] md:max-h-[340px]">
+      <div className="relative h-[155px] w-full sm:h-[190px] md:h-[27vh] md:min-h-[250px] md:max-h-[360px]">
         <picture className="absolute inset-0">
           <source srcSet={BRAND.hero} type="image/webp" />
           <img
             src={BRAND.heroFallback}
             alt="مصحف الشريف على سجادة صلاة خضراء"
-            className="h-full w-full object-cover object-[42%_center]"
+            className="h-full w-full object-cover object-[45%_18%] md:object-[45%_22%]"
             fetchPriority="high"
           />
         </picture>

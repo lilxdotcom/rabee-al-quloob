@@ -93,7 +93,9 @@ export default function Navbar() {
             height={34}
             className="h-[38px] w-auto object-contain"
           />
-          <span className="hidden text-[17px] font-bold tracking-tight sm:inline">{BRAND.name}</span>
+          <span className={`text-[17px] font-bold tracking-tight ${isHome && transparent ? "hidden" : "hidden sm:inline"}`}>
+            {BRAND.name}
+          </span>
         </Link>
 
         {/* Desktop navigation */}

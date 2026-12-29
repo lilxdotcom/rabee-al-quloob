@@ -19,6 +19,18 @@ const CONTENT_SELECT =
   "*, teacher:teachers(*), series:series_lessons(series_id, sort_order, series:series(*))";
 const SERIES_SELECT = "*, teacher:teachers(*)";
 
+/** Supabase returns a to-one object for series_lessons because content_id is unique. */
+function normalizeSeriesLinks(value: unknown): ContentItem["series"] {
+  if (!value) return [];
+  if (Array.isArray(value)) return value as ContentItem["series"];
+  return [value as NonNullable<ContentItem["series"]>[number]];
+}
+
+function normalizeContent(row: unknown): ContentItem {
+  const item = row as ContentItem & { series?: unknown };
+  return { ...item, series: normalizeSeriesLinks(item.series) };
+}
+
 function toHomeCard(item: ContentItem | Series, kind: "content" | "series"): HomeCardItem {
   if (kind === "series") {
     const s = item as Series;
@@ -228,7 +240,7 @@ export async function getContentList(filter: ContentFilter = {}, db?: DB) {
   else query = query.order("published_at", { ascending: false }).order("sort_order", { ascending: true });
 
   const { data, count } = await query.range((page - 1) * pageSize, page * pageSize - 1);
-  return { items: (data ?? []) as unknown as ContentItem[], total: count ?? 0 };
+  return { items: (data ?? []).map(normalizeContent), total: count ?? 0 };
 }
 
 export async function getSeriesList(db?: DB): Promise<Series[]> {
@@ -278,7 +290,7 @@ export async function getContentBySlug(slug: string, db?: DB): Promise<ContentIt
     .eq("slug", slug)
     .eq("is_published", true)
     .maybeSingle();
-  return (data as unknown as ContentItem) ?? null;
+  return data ? normalizeContent(data) : null;
 }
 
 export async function getRelatedContent(item: ContentItem, limit = 6, db?: DB): Promise<ContentItem[]> {
@@ -299,11 +311,11 @@ export async function getRelatedContent(item: ContentItem, limit = 6, db?: DB): 
     const ids = (links ?? []).map((l) => l.content_id);
     if (ids.length) {
       const { data } = await query.in("id", ids).limit(limit);
-      if (data?.length) return data as unknown as ContentItem[];
+      if (data?.length) return data.map(normalizeContent);
     }
   }
   const { data } = await query.eq("content_type", item.content_type).limit(limit);
-  return (data ?? []) as unknown as ContentItem[];
+  return (data ?? []).map(normalizeContent);
 }
 
 export async function getTeachers(db?: DB): Promise<Teacher[]> {
@@ -352,7 +364,7 @@ export async function searchContent(
   const { data, count } = await query
     .order("published_at", { ascending: false })
     .range((page - 1) * pageSize, page * pageSize - 1);
-  return { items: (data ?? []) as unknown as ContentItem[], total: count ?? 0 };
+  return { items: (data ?? []).map(normalizeContent), total: count ?? 0 };
 }
 
 export async function getUserProgress(userId: string, db?: DB): Promise<ProgressRecord[]> {
