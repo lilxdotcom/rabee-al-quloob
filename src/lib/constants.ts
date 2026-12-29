@@ -1,5 +1,7 @@
 import type { ContentType, PlatformSettings } from "./types";
 
+export type BenefitCategory = "verse" | "hadith";
+
 export const BRAND = {
   name: "منصة ربيع القلوب",
   primary: "#0F8472",
@@ -33,7 +35,7 @@ export const CATEGORY_ROUTES: Record<ContentType, string> = {
 export const NAV_LINKS = [
   { href: "/series", label: "السلاسل" },
   { href: "/lessons", label: "الدروس" },
-  { href: "/lectures", label: "المحاضرات" },
+  { href: "/benefits", label: "الفوائد" },
   { href: "/meetings", label: "اللقاءات" },
 ] as const;
 
@@ -42,6 +44,7 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
   social_facebook: "",
   social_telegram: "",
   social_whatsapp: "",
+  social_instagram: "",
   contact_email: "",
   platform_description: BRAND.quote,
 };

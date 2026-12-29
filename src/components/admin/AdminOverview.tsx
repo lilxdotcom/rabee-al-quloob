@@ -10,10 +10,11 @@ interface Overview {
     publishedContent: number;
     series: number;
     lessons: number;
-    lectures: number;
     meetings: number;
+    benefits: number;
   };
-  recent: { id: string; title: string; content_type: string; is_published: boolean; updated_at: string }[];
+  topViewed: { id: string; title: string; view_count: number }[];
+  recent: { id: string; title: string; content_type: string; is_published: boolean; updated_at: string; view_count?: number }[];
 }
 
 const LABELS: Record<string, string> = { lesson: "درس", lecture: "محاضرة", meeting: "لقاء" };
@@ -34,7 +35,7 @@ export default function AdminOverview() {
     { label: "المحتوى المنشور", value: data.stats.publishedContent, href: "/dashboard/content" },
     { label: "السلاسل", value: data.stats.series, href: "/dashboard/series" },
     { label: "الدروس", value: data.stats.lessons, href: "/dashboard/lessons" },
-    { label: "المحاضرات", value: data.stats.lectures, href: "/dashboard/lectures" },
+    { label: "بطاقات الفوائد", value: data.stats.benefits, href: "/dashboard/benefits" },
     { label: "اللقاءات", value: data.stats.meetings, href: "/dashboard/meetings" },
   ];
 
@@ -52,6 +53,20 @@ export default function AdminOverview() {
           </Link>
         ))}
       </div>
+
+      {data.topViewed?.length > 0 && (
+        <section className="rounded-xl border border-line bg-white p-5 card-shadow">
+          <h3 className="mb-4 text-base font-bold text-ink">الأكثر مشاهدة</h3>
+          <ol className="space-y-2 text-sm">
+            {data.topViewed.map((v, i) => (
+              <li key={v.id} className="flex items-center justify-between gap-3 border-b border-line/70 pb-2 last:border-0">
+                <span className="truncate"><span className="ml-2 font-bold text-brand">{i + 1}.</span>{v.title}</span>
+                <span className="shrink-0 rounded-md bg-brand-light px-2 py-0.5 text-xs font-bold text-brand-deep">{v.view_count} مشاهدة</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="rounded-xl border border-line bg-white p-5 card-shadow">
         <h3 className="mb-4 text-base font-bold text-ink">أحدث المحتوى المضاف</h3>

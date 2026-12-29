@@ -2,9 +2,12 @@ import { BRAND } from "@/lib/constants";
 
 export default function Hero() {
   return (
-    <section aria-label="مقدمة منصة ربيع القلوب" className="relative w-full overflow-hidden bg-brand">
-      {/* Desktop composition: 30% brand panel + 70% supplied Quran photograph with seamless blend */}
-      <div className="relative hidden h-[27vh] min-h-[230px] max-h-[340px] w-full md:block">
+    <section
+      aria-label="مقدمة منصة ربيع القلوب"
+      className="relative w-full overflow-hidden bg-brand"
+    >
+      {/* Same horizontal composition on all screens; scales down on mobile */}
+      <div className="relative h-[155px] w-full sm:h-[190px] md:h-[27vh] md:min-h-[230px] md:max-h-[340px]">
         <picture className="absolute inset-0">
           <source srcSet={BRAND.hero} type="image/webp" />
           <img
@@ -15,34 +18,16 @@ export default function Hero() {
           />
         </picture>
         <div className="hero-blend absolute inset-0" aria-hidden="true" />
-        <div className="relative z-10 flex h-full w-[30%] min-w-[280px] flex-col justify-center pr-6 sm:pr-10 lg:pr-14">
-          <h1 className="text-2xl font-extrabold leading-tight text-white sm:text-3xl lg:text-[34px]">
+        <div className="relative z-10 flex h-full w-[46%] flex-col justify-center pr-3 sm:w-[42%] sm:pr-6 md:w-[30%] md:min-w-[280px] md:pr-10 md:pt-[42px] lg:pr-14">
+          <h1 className="text-[13px] font-extrabold leading-tight text-white sm:text-lg md:text-2xl lg:text-[30px]">
             {BRAND.name}
           </h1>
-          <p className="quran-text mt-3 text-lg font-normal text-white sm:text-xl lg:text-[23px]">
+          <p className="quran-text mt-1 text-[11px] leading-6 text-white sm:text-sm sm:leading-7 md:mt-3 md:text-xl md:leading-9 lg:text-[23px]">
             {BRAND.verse}
           </p>
-          <p className="mt-1 text-xs font-medium text-white/80 sm:text-sm">
+          <p className="mt-0.5 text-[9px] font-medium text-white/85 sm:text-xs md:mt-1 md:text-sm">
             {BRAND.verseReference}
           </p>
-        </div>
-      </div>
-
-      {/* Mobile composition: readable green panel stacked above a fading photograph */}
-      <div className="md:hidden">
-        <div className="bg-brand px-5 pb-5 pt-8">
-          <h1 className="text-2xl font-extrabold text-white">{BRAND.name}</h1>
-          <p className="quran-text mt-3 text-lg text-white">{BRAND.verse}</p>
-          <p className="mt-1 text-xs text-white/80">{BRAND.verseReference}</p>
-        </div>
-        <div className="relative h-[170px] w-full overflow-hidden">
-          <img
-            src={BRAND.hero}
-            alt="مصحف الشريف على سجادة صلاة خضراء"
-            className="h-full w-full object-cover object-[35%_center]"
-            fetchPriority="high"
-          />
-          <div className="hero-blend-mobile absolute inset-0" aria-hidden="true" />
         </div>
       </div>
     </section>

@@ -34,7 +34,8 @@ export default function VideoCarousel({ items }: { items: HomeCardItem[] }) {
     const el = trackRef.current;
     if (!el) return;
     const card = el.querySelector<HTMLElement>("[data-carousel-card]");
-    const amount = (card?.offsetWidth ?? 320) + 20;
+    const gap = parseFloat(getComputedStyle(el).gap) || 16;
+    const amount = (card?.offsetWidth ?? 280) + gap;
     // Next in RTL goes visually left => negative scrollLeft.
     el.scrollBy({ left: direction === "next" ? -amount : amount, behavior: "smooth" });
   }
@@ -46,14 +47,14 @@ export default function VideoCarousel({ items }: { items: HomeCardItem[] }) {
       <div
         ref={trackRef}
         dir="rtl"
-        className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3"
-        aria-label="فيديوهات مختارة من جميع الأقسام"
+        className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 lg:gap-5"
+        aria-label="الأكثر مشاهدة من محتوى المنصة"
       >
         {items.map((item) => (
           <div
             key={`${item.kind}-${item.id}`}
             data-carousel-card
-            className="w-[268px] shrink-0 snap-start sm:w-[310px] lg:w-[336px]"
+            className="w-[calc((100%-32px)/3)] shrink-0 snap-start sm:w-[calc((100%-40px)/3)] md:w-[280px] lg:w-[calc((100%-60px)/4)]"
           >
             <ContentCard item={item} compact />
           </div>

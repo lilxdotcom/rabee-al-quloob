@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Calendar, CheckCircle2, Clock, ListChecks, User } from "lucide-react";
 import ContentCard from "./ContentCard";
+import ViewTracker from "./ViewTracker";
 import YouTubePlayer from "./YouTubePlayer";
 import { getAuthContext } from "@/lib/auth";
 import { CATEGORY_LABELS, CATEGORY_ROUTES } from "@/lib/constants";
@@ -54,6 +55,7 @@ export default async function WatchView({ slug }: { slug: string }) {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
+          <ViewTracker contentId={item.id} />
           <YouTubePlayer
             youtubeUrl={item.youtube_url}
             contentId={item.id}

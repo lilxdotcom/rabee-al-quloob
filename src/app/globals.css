@@ -40,6 +40,24 @@ body {
   outline-offset: 3px;
 }
 
+/* No highlight border on form fields when clicked/focused */
+input:focus,
+input:focus-visible,
+textarea:focus,
+textarea:focus-visible,
+select:focus,
+select:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: var(--color-line) !important;
+}
+
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 /* Hide scrollbars on horizontal carousels while keeping scroll accessible */
 .no-scrollbar {
   scrollbar-width: none;
@@ -49,28 +67,32 @@ body {
   display: none;
 }
 
-/* Hero seamless blend: green panel flows into the supplied Quran photograph */
+/* Hero seamless horizontal blend: green panel flows into the supplied Quran photograph */
 .hero-blend {
   background: linear-gradient(
     to left,
     #0F8472 0%,
-    #0F8472 23%,
-    rgba(15, 132, 114, 0.96) 30%,
-    rgba(15, 132, 114, 0.82) 36%,
-    rgba(15, 132, 114, 0.42) 44%,
-    rgba(15, 132, 114, 0.08) 52%,
-    rgba(15, 132, 114, 0) 58%
+    #0F8472 38%,
+    rgba(15, 132, 114, 0.94) 46%,
+    rgba(15, 132, 114, 0.72) 54%,
+    rgba(15, 132, 114, 0.28) 64%,
+    rgba(15, 132, 114, 0) 74%
   );
 }
 
-.hero-blend-mobile {
-  background: linear-gradient(
-    to top,
-    #0F8472 0%,
-    rgba(15, 132, 114, 0.88) 30%,
-    rgba(15, 132, 114, 0.4) 65%,
-    rgba(15, 132, 114, 0) 100%
-  );
+@media (min-width: 768px) {
+  .hero-blend {
+    background: linear-gradient(
+      to left,
+      #0F8472 0%,
+      #0F8472 23%,
+      rgba(15, 132, 114, 0.96) 30%,
+      rgba(15, 132, 114, 0.82) 36%,
+      rgba(15, 132, 114, 0.42) 44%,
+      rgba(15, 132, 114, 0.08) 52%,
+      rgba(15, 132, 114, 0) 58%
+    );
+  }
 }
 
 .card-shadow {

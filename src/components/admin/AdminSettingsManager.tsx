@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { adminApi } from "./api";
 
 interface Settings {
@@ -8,13 +8,14 @@ interface Settings {
   social_facebook: string;
   social_telegram: string;
   social_whatsapp: string;
+  social_instagram: string;
   contact_email: string;
   platform_description: string;
 }
 
 const empty: Settings = {
   social_youtube: "", social_facebook: "", social_telegram: "", social_whatsapp: "",
-  contact_email: "", platform_description: "",
+  social_instagram: "", contact_email: "", platform_description: "",
 };
 
 export default function AdminSettingsManager() {
@@ -46,6 +47,7 @@ export default function AdminSettingsManager() {
     { key: "social_facebook", label: "رابط فيسبوك", placeholder: "https://www.facebook.com/...", dir: "ltr" },
     { key: "social_telegram", label: "رابط تيليجرام", placeholder: "https://t.me/...", dir: "ltr" },
     { key: "social_whatsapp", label: "رابط واتساب", placeholder: "https://wa.me/...", dir: "ltr" },
+    { key: "social_instagram", label: "رابط إنستغرام", placeholder: "https://www.instagram.com/...", dir: "ltr" },
     { key: "contact_email", label: "بريد التواصل", placeholder: "name@example.com", dir: "ltr" },
   ];
 

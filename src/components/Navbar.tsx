@@ -7,6 +7,7 @@ import { ChevronDown, LogOut, Menu, Search, User, X } from "lucide-react";
 import type { User as AuthUser } from "@supabase/supabase-js";
 import { BRAND, NAV_LINKS } from "@/lib/constants";
 import { getBrowserSupabase } from "@/lib/supabase/client";
+import NotificationBell from "./NotificationBell";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -15,6 +16,23 @@ export default function Navbar() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
+  const isHome = pathname === "/";
+  const transparent = isHome && !scrolledPastHero;
+
+  useEffect(() => {
+    const onScroll = () => {
+      const threshold = window.innerWidth >= 768 ? 160 : 90;
+      setScrolledPastHero(window.scrollY > threshold);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     const supabase = getBrowserSupabase();
@@ -56,7 +74,15 @@ export default function Navbar() {
   }
 
   return (
-    <header className="w-full bg-brand text-white sticky top-0 z-50 shadow-[0_1px_0_rgba(255,255,255,0.12)]">
+    <header
+      className={`w-full text-white top-0 z-50 transition-colors duration-300 ${
+        isHome ? "fixed" : "sticky"
+      } ${
+        transparent
+          ? "bg-transparent shadow-none"
+          : "bg-brand shadow-[0_1px_0_rgba(255,255,255,0.12)]"
+      }`}
+    >
       <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         {/* Logo on the far right in RTL */}
         <Link href="/" className="flex shrink-0 items-center gap-2.5 focus-visible:rounded-md" aria-label={`${BRAND.name} — الصفحة الرئيسية`}>
@@ -102,6 +128,7 @@ export default function Navbar() {
 
         {/* Auth action */}
         <div className="hidden items-center gap-2 md:flex">
+          <NotificationBell />
           {!authReady ? (
             <span className="block h-9 w-28 rounded-lg bg-white/10" aria-hidden />
           ) : user ? (
@@ -149,6 +176,7 @@ export default function Navbar() {
 
         {/* Mobile controls */}
         <div className="flex items-center gap-1 md:hidden">
+          <NotificationBell />
           <Link href="/search" aria-label="البحث" className="rounded-lg p-2.5 hover:bg-white/10">
             <Search className="h-5 w-5" />
           </Link>

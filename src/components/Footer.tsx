@@ -20,6 +20,7 @@ export default async function Footer() {
     { key: "social_facebook", label: "فيسبوك", platform: "facebook" as const, href: cleanUrl(settings.social_facebook) },
     { key: "social_telegram", label: "تيليجرام", platform: "telegram" as const, href: cleanUrl(settings.social_telegram) },
     { key: "social_whatsapp", label: "واتساب", platform: "whatsapp" as const, href: cleanUrl(settings.social_whatsapp) },
+    { key: "social_instagram", label: "إنستغرام", platform: "instagram" as const, href: cleanUrl(settings.social_instagram) },
   ] satisfies { key: string; label: string; platform: SocialPlatform; href: string | null }[]).filter((s) => s.href);
 
   return (
@@ -37,7 +38,7 @@ export default async function Footer() {
           <div className="space-y-3">
             <h2 className="text-base font-bold">رسالة المنصة</h2>
             <p className="max-w-md text-[15px] leading-8 text-white/95">
-              «{BRAND.quote}»
+              “{BRAND.quote}”
             </p>
             {settings.contact_email && (
               <a
@@ -60,7 +61,7 @@ export default async function Footer() {
                 <Link href="/lessons" className="inline-block rounded-lg border border-white/25 px-3 py-1.5 text-sm hover:bg-white/10">الدروس</Link>
               </li>
               <li>
-                <Link href="/lectures" className="inline-block rounded-lg border border-white/25 px-3 py-1.5 text-sm hover:bg-white/10">المحاضرات</Link>
+                <Link href="/benefits" className="inline-block rounded-lg border border-white/25 px-3 py-1.5 text-sm hover:bg-white/10">الفوائد</Link>
               </li>
               <li>
                 <Link href="/meetings" className="inline-block rounded-lg border border-white/25 px-3 py-1.5 text-sm hover:bg-white/10">اللقاءات</Link>

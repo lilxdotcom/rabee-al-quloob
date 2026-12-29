@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminContext } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { contentSchema, seriesSchema, settingsSchema, teacherSchema } from "@/lib/validation";
+import { benefitSchema, contentSchema, notificationSchema, seriesSchema, settingsSchema, teacherSchema } from "@/lib/validation";
 
 type Ctx = { params: Promise<{ path: string[] }> };
 
@@ -19,17 +19,18 @@ export async function GET(_request: Request, { params }: Ctx) {
 
   switch (section) {
     case "overview": {
-      const [users, content, series, lessons, lectures, meetings] = await Promise.all([
+      const [users, content, series, lessons, meetings, benefits, topViewed] = await Promise.all([
         supabase.from("user_roles").select("user_id", { count: "exact", head: true }),
         supabase.from("content").select("id", { count: "exact", head: true }).eq("is_published", true),
         supabase.from("series").select("id", { count: "exact", head: true }),
         supabase.from("content").select("id", { count: "exact", head: true }).eq("content_type", "lesson"),
-        supabase.from("content").select("id", { count: "exact", head: true }).eq("content_type", "lecture"),
         supabase.from("content").select("id", { count: "exact", head: true }).eq("content_type", "meeting"),
+        supabase.from("benefits").select("id", { count: "exact", head: true }).eq("is_published", true),
+        supabase.from("content").select("id, title, view_count").eq("is_published", true).order("view_count", { ascending: false }).limit(5),
       ]);
       const { data: recent } = await supabase
         .from("content")
-        .select("id, title, content_type, is_published, created_at, updated_at")
+        .select("id, title, content_type, is_published, created_at, updated_at, view_count")
         .order("updated_at", { ascending: false })
         .limit(8);
       return NextResponse.json({
@@ -38,9 +39,10 @@ export async function GET(_request: Request, { params }: Ctx) {
           publishedContent: content.count ?? 0,
           series: series.count ?? 0,
           lessons: lessons.count ?? 0,
-          lectures: lectures.count ?? 0,
           meetings: meetings.count ?? 0,
+          benefits: benefits.count ?? 0,
         },
+        topViewed: topViewed ?? [],
         recent: recent ?? [],
       });
     }
@@ -91,6 +93,22 @@ export async function GET(_request: Request, { params }: Ctx) {
       const out: Record<string, string> = {};
       for (const row of data ?? []) out[row.key] = typeof row.value === "string" ? row.value : "";
       return NextResponse.json({ data: out });
+    }
+    case "benefits": {
+      let query = supabase.from("benefits").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+      if (id) query = query.eq("id", id);
+      const { data, error } = await query;
+      if (error) return bad("تعذّر جلب الفوائد", 500);
+      return NextResponse.json({ data });
+    }
+    case "notifications": {
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) return bad("تعذّر جلب الإشعارات", 500);
+      return NextResponse.json({ data });
     }
     default:
       return bad("مسار غير معروف", 404);
@@ -190,6 +208,25 @@ export async function POST(request: Request, { params }: Ctx) {
       if (error) return bad(error.message.includes("duplicate") ? "الاسم مستخدم مسبقاً" : "تعذّر إضافة المعلم", 400);
       return NextResponse.json({ data }, { status: 201 });
     }
+    case "benefits": {
+      const parsed = benefitSchema.safeParse(body);
+      if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? "بيانات غير صالحة");
+      const { data, error } = await supabase.from("benefits").insert(parsed.data).select().single();
+      if (error) return bad("تعذّر إضافة الفائدة", 400);
+      return NextResponse.json({ data }, { status: 201 });
+    }
+    case "notifications": {
+      const parsed = notificationSchema.safeParse(body);
+      if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? "بيانات غير صالحة");
+      const { data, error } = await supabase.from("notifications").insert({
+        title: parsed.data.title,
+        body: parsed.data.body,
+        link_url: parsed.data.link_url || null,
+        created_by: ctx.user.id,
+      }).select().single();
+      if (error) return bad("تعذّر إرسال الإشعار", 400);
+      return NextResponse.json({ data }, { status: 201 });
+    }
     default:
       return bad("مسار غير معروف", 404);
   }
@@ -260,8 +297,29 @@ export async function PATCH(request: Request, { params }: Ctx) {
         target_user_id: b.user_id,
         new_role: b.role,
       });
-      if (error) return bad(error.message.includes("super_admin") || error.message.includes("Forbidden") ? "صلاحية_super_admin مطلوبة لتغيير الأدوار" : "تعذّر تحديث الدور", 403);
+      if (error) return bad(error.message.includes("super_admin") || error.message.includes("Forbidden") ? "صلاحية المسؤول العام مطلوبة لتغيير الأدوار" : "تعذّر تحديث الدور", 403);
       return NextResponse.json({ ok: true });
+    }
+    case "benefits": {
+      if (!id) return bad("معرّف الفائدة مطلوب");
+      const parsed = benefitSchema.partial().safeParse(body);
+      if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? "بيانات غير صالحة");
+      const { data, error } = await supabase.from("benefits").update(parsed.data).eq("id", id).select().maybeSingle();
+      if (error) return bad("تعذّر تحديث الفائدة", 400);
+      return NextResponse.json({ data });
+    }
+    case "notifications": {
+      if (!id) return bad("معرّف الإشعار مطلوب");
+      const isActive = (body as { is_active?: unknown }).is_active;
+      if (typeof isActive !== "boolean") return bad("بيانات غير صالحة");
+      const { data, error } = await supabase
+        .from("notifications")
+        .update({ is_active: isActive })
+        .eq("id", id)
+        .select()
+        .maybeSingle();
+      if (error) return bad("تعذّر تحديث الإشعار", 400);
+      return NextResponse.json({ data });
     }
     case "settings": {
       const parsed = settingsSchema.safeParse(body);
@@ -302,6 +360,8 @@ export async function DELETE(_request: Request, { params }: Ctx) {
   if (section === "content") error = (await supabase.from("content").delete().eq("id", id)).error;
   else if (section === "series") error = (await supabase.from("series").delete().eq("id", id)).error;
   else if (section === "teachers") error = (await supabase.from("teachers").delete().eq("id", id)).error;
+  else if (section === "benefits") error = (await supabase.from("benefits").delete().eq("id", id)).error;
+  else if (section === "notifications") error = (await supabase.from("notifications").delete().eq("id", id)).error;
   else if (section === "series-lessons") {
     const url = new URL(_request.url);
     const seriesId = url.searchParams.get("series_id");

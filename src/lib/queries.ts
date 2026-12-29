@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CATEGORY_LABELS, CATEGORY_ROUTES, DEFAULT_SETTINGS } from "./constants";
 import type {
+  BenefitItem,
+  NotificationItem,
   ContentItem,
   ContentType,
   HomeCardItem,
@@ -92,6 +94,73 @@ export async function getHomeCarousel(db?: DB): Promise<HomeCardItem[]> {
     ...(seriesRes.data ?? []).map((s) => toHomeCard(s as unknown as Series, "series")),
   ];
   return items.slice(0, 20);
+}
+
+/** Actual most-watched published content based on persisted view_count. */
+export async function getMostWatchedContent(limit = 12, db?: DB): Promise<ContentItem[]> {
+  const client = db ?? (await createSupabaseServerClient());
+  if (!client) return [];
+  const { data } = await client
+    .from("content")
+    .select(CONTENT_SELECT)
+    .eq("is_published", true)
+    .order("view_count", { ascending: false })
+    .order("published_at", { ascending: false })
+    .limit(limit);
+  return (data ?? []) as unknown as ContentItem[];
+}
+
+export async function getNotifications(userId?: string, db?: DB): Promise<NotificationItem[]> {
+  const client = db ?? (await createSupabaseServerClient());
+  if (!client) return [];
+  const { data } = await client
+    .from("notifications")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  const items = (data ?? []) as NotificationItem[];
+  if (!userId) return items;
+  const { data: reads } = await client
+    .from("notification_reads")
+    .select("notification_id, read_at, seen_banner_at")
+    .eq("user_id", userId);
+  const map = new Map((reads ?? []).map((r) => [r.notification_id, r]));
+  return items.map((n) => ({ ...n, ...map.get(n.id) }));
+}
+
+/** Latest notification whose homepage banner the user has not passed yet. */
+export async function getNotificationBanner(userId?: string, db?: DB): Promise<NotificationItem | null> {
+  const client = db ?? (await createSupabaseServerClient());
+  if (!client) return null;
+  const { data } = await client
+    .from("notifications")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  const items = (data ?? []) as NotificationItem[];
+  if (!items.length) return null;
+  if (!userId) return items[0];
+  const { data: reads } = await client
+    .from("notification_reads")
+    .select("notification_id, seen_banner_at")
+    .eq("user_id", userId)
+    .in("notification_id", items.map((n) => n.id));
+  const seen = new Set((reads ?? []).filter((r) => r.seen_banner_at).map((r) => r.notification_id));
+  return items.find((n) => !seen.has(n.id)) ?? null;
+}
+
+export async function getBenefits(db?: DB): Promise<BenefitItem[]> {
+  const client = db ?? (await createSupabaseServerClient());
+  if (!client) return [];
+  const { data } = await client
+    .from("benefits")
+    .select("*")
+    .eq("is_published", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+  return (data ?? []) as BenefitItem[];
 }
 
 export async function getSelectedContent(db?: DB): Promise<HomeCardItem[]> {
@@ -216,7 +285,7 @@ export async function getRelatedContent(item: ContentItem, limit = 6, db?: DB): 
   const client = db ?? (await createSupabaseServerClient());
   if (!client) return [];
   const seriesIds = (item.series ?? []).map((s) => s.series_id).filter(Boolean);
-  let query = client
+  const query = client
     .from("content")
     .select(CONTENT_SELECT)
     .eq("is_published", true)

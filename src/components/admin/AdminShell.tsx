@@ -10,7 +10,8 @@ import {
   Layers,
   LogOut,
   Menu,
-  Megaphone,
+  Bell,
+  Sparkles,
   Settings,
   Star,
   Users,
@@ -19,8 +20,10 @@ import {
 import { useState } from "react";
 import { BRAND } from "@/lib/constants";
 import type { UserRole } from "@/lib/types";
+import AdminBenefitsManager from "./AdminBenefitsManager";
 import AdminContentManager from "./AdminContentManager";
 import AdminHomepageManager from "./AdminHomepageManager";
+import AdminNotificationsManager from "./AdminNotificationsManager";
 import AdminOverview from "./AdminOverview";
 import AdminSeriesManager from "./AdminSeriesManager";
 import AdminSettingsManager from "./AdminSettingsManager";
@@ -32,9 +35,10 @@ const NAV = [
   { key: "content", href: "/dashboard/content", label: "إدارة المحتوى", Icon: Home },
   { key: "series", href: "/dashboard/series", label: "السلاسل", Icon: Layers },
   { key: "lessons", href: "/dashboard/lessons", label: "الدروس", Icon: GraduationCap },
-  { key: "lectures", href: "/dashboard/lectures", label: "المحاضرات", Icon: Megaphone },
+  { key: "benefits", href: "/dashboard/benefits", label: "الفوائد", Icon: Sparkles },
   { key: "meetings", href: "/dashboard/meetings", label: "اللقاءات", Icon: CalendarDays },
   { key: "homepage", href: "/dashboard/homepage", label: "محتوى الرئيسية", Icon: Star },
+  { key: "notifications", href: "/dashboard/notifications", label: "الإشعارات", Icon: Bell },
   { key: "teachers", href: "/dashboard/teachers", label: "المعلمون والمتحدثون", Icon: Users },
   { key: "users", href: "/dashboard/users", label: "المستخدمون", Icon: Users },
   { key: "settings", href: "/dashboard/settings", label: "الإعدادات", Icon: Settings },
@@ -121,8 +125,9 @@ export default function AdminShell({
           {active.key === "content" && <AdminContentManager />}
           {active.key === "series" && <AdminSeriesManager />}
           {active.key === "lessons" && <AdminContentManager type="lesson" />}
-          {active.key === "lectures" && <AdminContentManager type="lecture" />}
+          {active.key === "benefits" && <AdminBenefitsManager />}
           {active.key === "meetings" && <AdminContentManager type="meeting" />}
+          {active.key === "notifications" && <AdminNotificationsManager />}
           {active.key === "homepage" && <AdminHomepageManager />}
           {active.key === "teachers" && <AdminTeachersManager />}
           {active.key === "users" && <AdminUsersManager superAdmin={role === "super_admin"} />}

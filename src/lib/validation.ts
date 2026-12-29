@@ -80,6 +80,34 @@ export const settingsSchema = z.object({
   social_facebook: z.string().trim().max(500),
   social_telegram: z.string().trim().max(500),
   social_whatsapp: z.string().trim().max(500),
+  social_instagram: z.string().trim().max(500),
   contact_email: z.string().trim().max(200),
   platform_description: z.string().trim().max(1000),
+});
+
+export const notificationSchema = z.object({
+  title: z.string().trim().min(2, "العنوان مطلوب").max(200),
+  body: z.string().trim().min(2, "نص الإشعار مطلوب").max(2000),
+  link_url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => !v || (v.startsWith("/") && !v.startsWith("//")), "رابط الإشعار يجب أن يكون مساراً داخلياً")
+    .default(""),
+});
+
+export const notificationActionSchema = z.object({
+  notification_id: z.string().uuid(),
+  action: z.enum(["read", "seen_banner"]),
+});
+
+export const benefitSchema = z.object({
+  title: z.string().trim().min(2, "العنوان مطلوب").max(200),
+  source_type: z.enum(["verse", "hadith"]),
+  source_text: z.string().trim().min(2, "نص الآية أو الحديث مطلوب").max(3000),
+  source_reference: z.string().trim().min(2, "المصدر مطلوب").max(300),
+  benefit: z.string().trim().min(2, "الفائدة مطلوبة").max(600),
+  explanation: z.string().trim().max(8000).default(""),
+  is_published: z.boolean().default(true),
+  sort_order: z.number().int().default(0),
 });

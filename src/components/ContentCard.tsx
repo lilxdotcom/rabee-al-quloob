@@ -41,29 +41,29 @@ export default function ContentCard({
             <img src="/brand/logo-white.webp" alt="" className="h-14 w-auto opacity-80" />
           </div>
         )}
-        <span className="absolute right-3 top-3 rounded-md bg-brand/95 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+        <span className={`absolute right-2 top-2 rounded-md bg-brand/95 font-bold text-white backdrop-blur-sm sm:right-3 sm:top-3 ${compact ? "px-1.5 py-0.5 text-[9px] sm:px-2.5 sm:py-1 sm:text-[11px]" : "px-2.5 py-1 text-[11px]"}`}>
           {item.category}
         </span>
         {item.kind === "content" && (
-          <span className="absolute bottom-3 left-3 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-brand shadow-sm transition-transform group-hover:scale-105">
-            <Play className="h-4 w-4 fill-current" />
+          <span className={`absolute bottom-2 left-2 grid place-items-center rounded-full bg-white/95 text-brand shadow-sm transition-transform group-hover:scale-105 sm:bottom-3 sm:left-3 ${compact ? "h-7 w-7 sm:h-9 sm:w-9" : "h-9 w-9"}`}>
+            <Play className="h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" />
           </span>
         )}
         {duration && (
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white">
+          <span className={`absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/70 font-medium text-white sm:bottom-3 sm:right-3 ${compact ? "px-1.5 py-0.5 text-[9px] sm:px-2 sm:text-[11px]" : "px-2 py-0.5 text-[11px]"}`}>
             <Clock className="h-3 w-3" />
             {duration}
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-4">
-        <h3 className={`font-bold leading-snug text-ink group-hover:text-brand-deep ${compact ? "line-clamp-2 text-[15px]" : "line-clamp-2 text-base"}`}>
+      <div className={`flex flex-1 flex-col gap-1.5 ${compact ? "p-2.5 sm:p-3.5" : "p-4"}`}>
+        <h3 className={`font-bold leading-snug text-ink group-hover:text-brand-deep ${compact ? "line-clamp-2 text-[11px] sm:text-[14px]" : "line-clamp-2 text-base"}`}>
           {item.title}
         </h3>
         {!compact && item.description && (
           <p className="line-clamp-2 text-[13px] leading-6 text-muted">{item.description}</p>
         )}
-        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-xs text-muted">
+        <div className={`mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-muted ${compact ? "text-[10px] sm:text-xs" : "text-xs"}`}>
           {item.teacher && <span>{item.teacher}</span>}
           {item.meetingDate && (
             <span className="inline-flex items-center gap-1">

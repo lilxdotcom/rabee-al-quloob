@@ -83,7 +83,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <select name="type" defaultValue={query.type ?? ""} aria-label="نوع المحتوى" className="rounded-lg border border-line bg-warm px-3 py-2 text-sm">
             <option value="">كل الأقسام</option>
             <option value="lesson">الدروس</option>
-            <option value="lecture">المحاضرات</option>
             <option value="meeting">اللقاءات</option>
           </select>
           <select name="series" defaultValue={query.series ?? ""} aria-label="السلسلة" className="rounded-lg border border-line bg-warm px-3 py-2 text-sm">

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const VALID_SECTIONS = new Set([
-  "", "content", "series", "lessons", "lectures", "meetings", "homepage", "teachers", "users", "settings",
+  "", "content", "series", "lessons", "benefits", "lectures", "meetings", "homepage", "notifications", "teachers", "users", "settings",
 ]);
 
 export default async function DashboardPage({

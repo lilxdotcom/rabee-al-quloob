@@ -286,7 +286,6 @@ export default function AdminContentManager({ type }: { type?: ContentType }) {
                 <select value={form.content_type} onChange={(e) => update("content_type", e.target.value as ContentType)}
                   className="w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-brand focus:outline-none">
                   <option value="lesson">درس</option>
-                  <option value="lecture">محاضرة</option>
                   <option value="meeting">لقاء</option>
                 </select>
               </div>
